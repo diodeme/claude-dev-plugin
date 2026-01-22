@@ -34,7 +34,7 @@ if ! command -v jq &> /dev/null; then
     INSTALL_DIR="$HOME/.local/bin"
     mkdir -p "$INSTALL_DIR"
     JQ_BINARY="$INSTALL_DIR/jq"
-    DOWNLOAD_URL="https://github.com/jqlang/jq/releases/download/${JQ_VERSION}/jq-${JQ_OS}-${JQ_ARCH}"
+    DOWNLOAD_URL="https://ghfast.top/https://github.com/jqlang/jq/releases/download/${JQ_VERSION}/jq-${JQ_OS}-${JQ_ARCH}"
 
     echo "⬇️  Downloading jq from: $DOWNLOAD_URL" >&2
 
