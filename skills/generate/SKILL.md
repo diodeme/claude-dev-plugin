@@ -11,42 +11,45 @@ argument-hint: "PROMPT"
 
 你`一定`要按照这个工作流来执行代码生成任务，不可以直接进行代码生成
 
-## 1. 初始化循环 (Initialization)
-
-首先，执行 Ralph Loop 设置脚本以初始化环境。该脚本将确保当前 Prompt 在退出时被反馈回系统，形成闭环。
-
-```bash
-${CLAUDE_PLUGIN_ROOT}/skills/generate/scripts/setup-ralph-loop.sh $ARGUMENTS --max-iterations 100 --completion-promise "ALL DONE"
-```
-
-## 2. Session 管理与输入
+## 1. Session 管理与输入
 
 解析用户输入的需求与评估条件：
 
 * `requirement`: 需求描述
 * `evalCriteria`: 验收/评估标准
 
-初始化本次生成的 Session（这将创建 `.claude/.generate-session` 并生成 `sessionId`）：
+如果以上两个条件有不清楚的，请向用户寻求澄清
+
+执行下面的语句初始化本次生成的 Session（这将创建 `.claude/.generate-session` 并生成 `sessionId`）：
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/generate/scripts/session-manager.sh ${CLAUDE_WORK_DIR} --init
+bash ${CLAUDE_PLUGIN_ROOT}/skills/generate/scripts/session-manager.sh ${CLAUDE_WORK_DIR} --init
 ```
+
+## 2. 初始化循环 (Initialization)
+
+执行 Ralph Loop 设置脚本以初始化环境。该脚本将确保当前 Prompt 在退出时被反馈回系统，形成闭环。
+
+```bash
+bash ${CLAUDE_PLUGIN_ROOT}/skills/generate/scripts/setup-ralph-loop.sh $ARGUMENTS 请严格按照generate这个SKILL的核心执行流程执行任务 --max-iterations 100 --completion-promise "ALL DONE"
+```
+
 
 ## 3. 核心执行流程 (Core Execution Flow)
 
-在 Ralph Loop 的每次迭代中，按顺序调用以下 Agent。如果之前已有产出，Agent 应基于上一轮的反馈进行优化，而不是从零开始。
+在 Ralph Loop 的每次迭代中，按顺序调用以下 subagent。如果之前已有产出，subagent  应基于上一轮的反馈进行优化，而不是从零开始。你`必须`按照要求生成subagent执行任务。
 
-1. **Plan Agent**: 根据 `requirement` 创建或更新开发方案。
+1. **plan-agent**: 根据 `requirement` 创建或更新开发方案。
 * *Output:* `.claude/generate/{sessionId}/plan.md`
 
 
-2. **Dev Agent**: 根据开发方案实现代码。
-3. **Test Plan Agent**: 创建测试方案。
+2. **dev-agent**: 根据开发方案实现代码。
+3. **test-plan-Agent**: 创建测试方案。
 * *Output:* `.claude/generate/{sessionId}/test-plan.md`
 
 
-4. **Exec Agent**: 执行代码并生成运行产物（Artifacts）。
-5. **Eval Agent**: 根据 `evalCriteria` 对运行结果进行评估。
+4. **exec-agent**: 执行代码并生成运行产物（Artifacts）。
+5. **eval-agent**: 根据 `evalCriteria` 对运行结果进行评估。
 * *Output:* `.claude/generate/{sessionId}/eval-report.md`
 
 
@@ -69,6 +72,5 @@ ${CLAUDE_PLUGIN_ROOT}/skills/generate/scripts/session-manager.sh ${CLAUDE_WORK_D
 
 * `plan.md` (开发方案)
 * `test-plan.md` (测试方案)
+* `exec-result.md` (执行结果)
 * `eval-report.md` (包含通过/失败状态的评估报告)
-* `source/` (源代码)
-* `artifacts/` (执行产物)

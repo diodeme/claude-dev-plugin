@@ -14,11 +14,11 @@ tools: Read, Write, Bash, Glob
 
 1. 读取 `.claude/.generate-session` 获取当前 sessionId
 2. 读取 `.claude/generate/{sessionId}/test-plan.md` 了解测试方案
-3. 执行代码生成图谱或说明书
-4. 将生成的文件输出到 `.claude/generate/{sessionId}/` 目录
+3. 将生成结果写入 `.claude/generate/{sessionId}/exec-result.md`
 
 ## 职责
 
 - 根据测试方案执行代码
 - 生成图谱或说明书
 - 确保执行结果正确
+- 如果执行遇到系统异常，请尝试修复后重新执行，无法修复的话则输出异常问题
