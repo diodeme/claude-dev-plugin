@@ -6,6 +6,62 @@
 
 set -euo pipefail
 
+# --- JQ 自动安装模块 (Auto-Install JQ) ---
+# 检查 jq 是否存在，不存在则自动下载独立二进制文件
+if ! command -v jq &> /dev/null; then
+    echo "⚠️  jq command not found. Installing standalone binary..." >&2
+    
+    # 1. 检测系统架构
+    OS_TYPE=$(uname -s)
+    ARCH_TYPE=$(uname -m)
+    JQ_VERSION="jq-1.7.1" # 指定稳定版本
+    
+    # 映射系统名
+    case "$OS_TYPE" in
+        Linux*)     JQ_OS="linux" ;;
+        Darwin*)    JQ_OS="macos" ;;
+        *)          echo "❌ Unsupported OS: $OS_TYPE" >&2; exit 1 ;;
+    esac
+
+    # 映射架构名
+    case "$ARCH_TYPE" in
+        x86_64)     JQ_ARCH="amd64" ;;
+        aarch64|arm64) JQ_ARCH="arm64" ;;
+        *)          echo "❌ Unsupported architecture: $ARCH_TYPE" >&2; exit 1 ;;
+    esac
+
+    # 2. 准备下载路径 (安装到 $HOME/.local/bin 以避免 root 权限问题)
+    INSTALL_DIR="$HOME/.local/bin"
+    mkdir -p "$INSTALL_DIR"
+    JQ_BINARY="$INSTALL_DIR/jq"
+    DOWNLOAD_URL="https://github.com/jqlang/jq/releases/download/${JQ_VERSION}/jq-${JQ_OS}-${JQ_ARCH}"
+
+    echo "⬇️  Downloading jq from: $DOWNLOAD_URL" >&2
+
+    # 3. 下载文件 (尝试 curl 或 wget)
+    if command -v curl &> /dev/null; then
+        curl -L -o "$JQ_BINARY" "$DOWNLOAD_URL"
+    elif command -v wget &> /dev/null; then
+        wget -O "$JQ_BINARY" "$DOWNLOAD_URL"
+    else
+        echo "❌ Error: Neither curl nor wget found. Cannot install jq." >&2
+        exit 1
+    fi
+
+    # 4. 赋予执行权限并添加到 PATH
+    chmod +x "$JQ_BINARY"
+    export PATH="$INSTALL_DIR:$PATH"
+    
+    # 5. 验证安装
+    if command -v jq &> /dev/null; then
+        echo "✅ jq installed successfully to $JQ_BINARY" >&2
+    else
+        echo "❌ Failed to install jq." >&2
+        exit 1
+    fi
+fi
+# --- JQ 模块结束 ---
+
 # Read hook input from stdin (advanced stop hook API)
 HOOK_INPUT=$(cat)
 
@@ -88,9 +144,9 @@ fi
 
 # Parse JSON with error handling
 LAST_OUTPUT=$(echo "$LAST_LINE" | jq -r '
-  .message.content |
-  map(select(.type == "text")) |
-  map(.text) |
+  .message.content | 
+  map(select(.type == "text")) | 
+  map(.text) | 
   join("\n")
 ' 2>&1)
 
@@ -117,7 +173,7 @@ if [[ "$COMPLETION_PROMISE" != "null" ]] && [[ -n "$COMPLETION_PROMISE" ]]; then
   # -0777 slurps entire input, s flag makes . match newlines
   # .*? is non-greedy (takes FIRST tag), whitespace normalized
   PROMISE_TEXT=$(echo "$LAST_OUTPUT" | perl -0777 -pe 's/.*?<promise>(.*?)<\/promise>.*/$1/s; s/^\s+|\s+$//g; s/\s+/ /g' 2>/dev/null || echo "")
-
+  
   # Use = for literal string comparison (not pattern matching)
   # == in [[ ]] does glob pattern matching which breaks with *, ?, [ characters
   if [[ -n "$PROMISE_TEXT" ]] && [[ "$PROMISE_TEXT" = "$COMPLETION_PROMISE" ]]; then
@@ -141,8 +197,8 @@ if [[ -z "$PROMPT_TEXT" ]]; then
   echo "   Problem: No prompt text found" >&2
   echo "" >&2
   echo "   This usually means:" >&2
-  echo "     • State file was manually edited" >&2
-  echo "     • File was corrupted during writing" >&2
+  echo "   	• State file was manually edited" >&2
+  echo "   	• File was corrupted during writing" >&2
   echo "" >&2
   echo "   Ralph loop is stopping. Run /ralph-loop again to start fresh." >&2
   rm "$RALPH_STATE_FILE"
@@ -168,7 +224,7 @@ jq -n \
   --arg prompt "$PROMPT_TEXT" \
   --arg msg "$SYSTEM_MSG" \
   '{
-    "decision": "block",
+    "decision": "block", 
     "reason": $prompt,
     "systemMessage": $msg
   }'
