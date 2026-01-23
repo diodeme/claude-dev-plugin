@@ -17,6 +17,9 @@ tools: Read, Write, Glob
 4. 根据方案和项目特点生成测试方案
 5. 将测试方案写入 `.claude/generate/{sessionId}/test-plan.md`
 
+## 职责
+测试方案中如果存在可验证的功能，必须进行功能验证，例如实现图谱查询接口，必须实际进行多轮查询验证接口是否返回正确数据
+
 ## 输出格式
 
 ```markdown

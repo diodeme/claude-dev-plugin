@@ -1,6 +1,6 @@
 ---
-name: generate-nebula-nGql
-description: 整合了 **NebulaGraph nGQL** 核心概念、基础语法、以及 `MATCH` 和 `GET SUBGRAPH` 深度用法的完整skill
+name: generate-nebula-nGQL
+description: 整合了 **NebulaGraph nGQL** 核心概念、基础语法、以及 `MATCH` 和 `GET SUBGRAPH` 深度用法的完整skill，如果你想生成nGQL，请你务必参考该skill
 ---
 
 # NebulaGraph nGQL 权威开发指南
@@ -84,6 +84,8 @@ MATCH <pattern>
 ```
 
 #### 常见用法
+
+> 注意：新版 Nebula 规范要求在 WHERE 子句中对属性引用必须加上类型前缀 如：n.function.is_entry_point
 
 * **基础匹配**:
 ```ngql
