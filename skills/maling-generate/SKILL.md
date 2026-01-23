@@ -59,8 +59,15 @@ bash ${CLAUDE_PLUGIN_ROOT}/skills/maling-generate/scripts/setup-ralph-loop.sh $p
 5. **eval-agent**: 根据 `evalCriteria` 对运行结果进行评估。
 * *Output:* `.claude/generate/{sessionId}/eval-report.md`
 
+## step4. Session 清理
 
-## step4. 循环控制与退出机制
+当工作流完成（通过评估或用户主动停止）后，必须执行下面的语句将 session 标记为 inactive：
+
+```bash
+bash ${CLAUDE_PLUGIN_ROOT}/skills/maling-generate/scripts/session-manager.sh ${CLAUDE_WORK_DIR} --inactive
+```
+
+## step5. 循环控制与退出机制
 
 这是本工作流的核心逻辑。系统必须遵守以下**关键规则 (CRITICAL RULE)**：
 
@@ -70,14 +77,6 @@ bash ${CLAUDE_PLUGIN_ROOT}/skills/maling-generate/scripts/setup-ralph-loop.sh $p
 
 
 * **禁止虚假承诺**：严禁为了逃避循环而输出虚假的成功状态, even if you think you're stuck or should exit for other reasons。无论经过多少次迭代，必须直到代码真正通过评估标准为止。
-
-## step5. Session 清理
-
-当工作流完成（通过评估或用户主动停止）后，必须执行下面的语句将 session 标记为 inactive：
-
-```bash
-bash ${CLAUDE_PLUGIN_ROOT}/skills/maling-generate/scripts/session-manager.sh ${CLAUDE_WORK_DIR} --inactive
-```
 
 ## 产出物结构
 
