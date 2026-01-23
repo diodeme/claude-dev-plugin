@@ -18,7 +18,17 @@ description: puti-code项目运行相关skill，如果你想在puti-code项目�
 | `com.puti.code.app.ProjectHandler` | 图谱处理主入口 |
 | `com.puti.code.app.query.SimpleNebulaQueryRunner` | nGQL查询工具类，可执行任意查询 |
 
-### SimpleNebulaQueryRunner - nGQL查询工具
+### ProjectHandler - 图谱生成类
+运行该类会解析指定项目，生成图谱
+运行之前，你应该修改puti-code/code-graph-app/src/main/resources/properties/application.properties文件中下面的配置，以指定待解析的项目
+解析时长根据项目可能在几分钟到数小时不等，你的超时时间可以设置长一点
+```
+project.root_path=  # eg:/workspace/xxx，执行项目根目录
+project.id=  #eg: xxx，项目的id
+project.branch=master #eg: 默认为master
+```
+
+### SimpleNebulaQueryRunner - nGQL执行工具
 
 支持通过命令行参数传递nGQL查询语句执行，或从文件读取查询语句。
 

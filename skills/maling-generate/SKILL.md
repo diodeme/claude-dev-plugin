@@ -44,19 +44,21 @@ bash ${CLAUDE_PLUGIN_ROOT}/skills/maling-generate/scripts/setup-ralph-loop.sh $p
 ## step3. 核心执行流程
 
 在 Ralph Loop 的每次迭代中，按顺序调用以下 subagent。如果之前已有产出，subagent  应基于上一轮的反馈进行优化，而不是从零开始。你`必须`按照要求生成subagent执行任务。
+`高优先级 注意`：你必须整合当前session前序迭代的task任务，当前迭代执行整合后的task
 
 1. **plan-agent**: 根据 task 创建或更新开发方案。
 * *Output:* `.claude/generate/{sessionId}/plan.md`
 
-`注意`：plan-agent执行完后，必须展示给用户，让用户进行方案确认，如果用户需要修改，则按要求修改方案，修改完后继续展示给用户，让用户进行确认，重复循环，直到用户确认无误后才继续往下流程。
-
 2. **dev-agent**: 根据开发方案实现代码。
-3. **test-plan-Agent**: 创建测试方案。
+
+3. **build-agent**: 编译代码保证编译通过。
+4. **test-plan-Agent**: 创建测试方案。
 * *Output:* `.claude/generate/{sessionId}/test-plan.md`
 
+5. **exec-agent**: 执行代码并生成运行产物。
+* *Output:* `.claude/generate/{sessionId}/exec-result.md`
 
-4. **exec-agent**: 执行代码并生成运行产物（Artifacts）。
-5. **eval-agent**: 根据 `evalCriteria` 对运行结果进行评估。
+6. **eval-agent**: 根据 `evalCriteria` 对运行结果进行评估。
 * *Output:* `.claude/generate/{sessionId}/eval-report.md`
 
 ## step4. Session 清理

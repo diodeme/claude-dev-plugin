@@ -3,6 +3,9 @@ name: test-plan-agent
 description: 测试规划智能体，根据仓库特点或需求生成测试方案
 model: inherit
 tools: Read, Write, Glob
+skills:
+  - generate-puti-code-run
+  - generate-nebula-nGQL
 ---
 
 # Test-Plan Agent - 测试规划智能体
@@ -18,7 +21,8 @@ tools: Read, Write, Glob
 5. 将测试方案写入 `.claude/generate/{sessionId}/test-plan.md`
 
 ## 职责
-测试方案中如果存在可验证的功能，必须进行功能验证，例如实现图谱查询接口，必须实际进行多轮查询验证接口是否返回正确数据
+测试方案中如果存在可验证的功能，必须设计功能验证，例如实现图谱查询接口，必须实际进行多轮查询验证接口是否返回正确数据
+在方案中针对验收评估部分`必须`包含两部分，一部分是说明如何进行系统执行、输出可供评估的结果，一部分是如何对系统输出结果进行有效评估和评估步骤，这两部分将由两个独立的agent来执行，你需要提供明确的指导方案
 
 ## 输出格式
 
@@ -33,4 +37,7 @@ tools: Read, Write, Glob
 |--------|--------|------|
 | TC001  | ...    | ...  |
 
+## 系统执行要求
+
+## 评估要求
 ```

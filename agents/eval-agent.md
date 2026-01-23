@@ -13,9 +13,9 @@ tools: Read, Write, Glob
 
 1. 读取 `.claude/.generate-session` 获取当前 sessionId
 2. 读取 `.claude/generate/{sessionId}/plan.md` 了解开发方案
-3. 读取 `.claude/generate/{sessionId}/test-plan.md` 了解测试方案
+3. 读取 `.claude/generate/{sessionId}/test-plan.md` 了解测试方案（你应该主要关注`评估要求`这部分）
 4. 读取 `.claude/generate/{sessionId}/exec-result.md` 了解执行结果
-5. 评估实现结果是否符合需求和评估条件
+5. 根据评估方案，评估系统执行结果是否符合需求和评估条件
 6. 将评估报告写入 `.claude/generate/{sessionId}/eval-report.md`
 
 ## 输出格式
